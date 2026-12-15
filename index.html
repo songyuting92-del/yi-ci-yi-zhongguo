@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一词一中国</title>
+<style>
+/* SECTION: base */
+:root{
+  --ink:#0A3833;
+  --ink-deep:#062622;
+  --gold:#D9B36C;
+  --gold-bright:#F0D48A;
+  --gold-dim:rgba(217,179,108,.45);
+  --paper:#FFFDF0;
+  --seal:#C03A2B;
+  --seal-soft:#D4553F;
+  --text-main:#2C3B33;
+  --text-sub:#6B7A6E;
+  --serif:Georgia,"Times New Roman","Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  font-family:var(--sans);
+  color:var(--paper);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(217,179,108,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(217,179,108,.07), transparent 55%),
+    linear-gradient(175deg, var(--ink) 0%, var(--ink-deep) 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  min-height:100dvh;
+}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.hidden{display:none !important;}
+.bg-cloud{position:fixed;pointer-events:none;color:var(--gold);opacity:.08;z-index:0;}
+.bg-cloud.c1{top:-40px;right:-60px;width:320px;height:200px;}
+.bg-cloud.c2{bottom:60px;left:-80px;width:360px;height:225px;transform:scaleX(-1);}
+.app{
+  position:relative;z-index:1;
+  max-width:520px;margin:0 auto;
+  min-height:100vh;min-height:100dvh;
+  padding:0 16px 96px;
+  border-left:1px solid rgba(217,179,108,.12);
+  border-right:1px solid rgba(217,179,108,.12);
+}
+@media (max-width:552px){.app{border-left:none;border-right:none;}}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+
+/* SECTION: header */
+.app-header{padding:22px 2px 6px;text-align:center;}
+.brand-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+.brand{font-family:var(--serif);font-size:27px;letter-spacing:6px;color:var(--gold-bright);text-shadow:0 0 18px rgba(240,212,138,.35);}
+.seal{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:30px;height:30px;background:var(--seal);color:#FFF3E2;
+  font-family:var(--serif);font-size:16px;border-radius:6px;transform:rotate(-4deg);
+  box-shadow:0 2px 8px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,243,226,.55);
+}
+.tagline{margin-top:8px;font-size:12px;letter-spacing:3px;color:rgba(217,179,108,.75);}
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0 18px;color:var(--gold);}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim));}
+.divider::after{background:linear-gradient(90deg,var(--gold-dim),transparent);}
+.divider .icon{width:34px;height:22px;opacity:.85;}
+
+/* SECTION: paper-card */
+.paper-card{
+  position:relative;background:var(--paper);color:var(--text-main);
+  border-radius:16px;border:1px solid rgba(217,179,108,.6);
+  box-shadow:0 10px 26px rgba(0,0,0,.35);
+}
+.paper-card::before,.paper-card::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;opacity:.75;}
+.paper-card::before{top:7px;left:7px;border-top:2px solid var(--gold);border-left:2px solid var(--gold);border-radius:5px 0 0 0;}
+.paper-card::after{bottom:7px;right:7px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold);border-radius:0 0 5px 0;}
+
+/* SECTION: home-today */
+.today-card{padding:24px 22px 20px;margin-bottom:22px;}
+.today-label{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:2px;color:var(--seal);font-weight:600;}
+.today-label .seal{width:22px;height:22px;font-size:12px;border-radius:5px;}
+.today-zh{font-family:var(--serif);font-size:36px;color:var(--ink);margin:12px 0 4px;letter-spacing:2px;}
+.today-title{font-family:var(--serif);font-style:italic;font-size:17px;color:#7A6234;line-height:1.5;}
+.today-quote{
+  font-family:var(--serif);font-style:italic;font-size:15px;color:#41544A;
+  margin:14px 0 16px;padding:10px 14px;line-height:1.6;
+  border-left:3px solid var(--gold);background:linear-gradient(90deg,rgba(217,179,108,.16),rgba(217,179,108,.02));
+  border-radius:0 10px 10px 0;
+}
+.btn-gold{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:46px;padding:0 24px;border-radius:23px;border:none;
+  background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:var(--ink-deep);
+  font-size:16px;font-weight:600;letter-spacing:1px;
+  box-shadow:0 4px 12px rgba(217,179,108,.35);
+}
+.btn-gold:active{transform:scale(.97);}
+.section-title{display:flex;align-items:center;gap:10px;margin:0 2px 12px;font-family:var(--serif);font-size:18px;letter-spacing:3px;color:var(--gold-bright);}
+.section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-dim),transparent);}
+
+/* SECTION: home-cats */
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;}
+@media (max-width:359px){.cat-grid{grid-template-columns:1fr;}}
+.cat-card{overflow:hidden;}
+.cat-head{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:64px;
+  padding:12px 14px;background:transparent;border:none;text-align:left;color:var(--text-main);
+}
+.cat-head .icon{width:26px;height:26px;color:#9A7B3F;}
+.cat-name{font-family:var(--serif);font-size:17px;letter-spacing:1px;color:var(--ink);flex:1;min-width:0;}
+.cat-count{font-size:12px;color:var(--text-sub);}
+.cat-arrow{width:16px;height:16px;color:#9A7B3F;transition:transform .25s;flex:none;}
+.cat-card.open .cat-arrow{transform:rotate(180deg);}
+.cat-list{display:none;border-top:1px dashed rgba(154,123,63,.4);padding:6px 8px 10px;}
+.cat-card.open .cat-list{display:block;}
+.word-row{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:48px;
+  padding:6px 10px;background:transparent;border:none;border-radius:10px;text-align:left;
+}
+.word-row:active{background:rgba(217,179,108,.18);}
+.word-row .w-zh{font-family:var(--serif);font-size:16px;color:var(--ink);flex:none;}
+.word-row .w-en{font-size:12px;color:var(--text-sub);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic;font-family:var(--serif);}
+.word-row .icon{width:15px;height:15px;color:#9A7B3F;}
+.demo-note{margin:20px 4px 0;font-size:12px;line-height:1.7;color:rgba(217,179,108,.6);text-align:center;}
+
+/* SECTION: card-detail */
+.back-bar{display:flex;align-items:center;margin:14px 0;}
+.btn-back{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 8px;
+  background:transparent;border:1px solid var(--gold-dim);border-radius:22px;
+  color:var(--gold-bright);font-size:15px;letter-spacing:1px;
+}
+.btn-back .icon{width:18px;height:18px;}
+.detail-card{padding:26px 22px 24px;animation:rise .3s ease;}
+@keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.detail-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.cat-seal{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:4px 9px;background:var(--seal);color:#FFF3E2;border-radius:5px;
+  font-size:12px;letter-spacing:2px;transform:rotate(-2deg);
+  box-shadow:inset 0 0 0 1px rgba(255,243,226,.5);
+}
+.detail-zh{font-family:var(--serif);font-size:30px;color:var(--ink);letter-spacing:2px;}
+.detail-title{font-family:var(--serif);font-style:italic;font-size:20px;color:#7A6234;line-height:1.5;margin:6px 0 16px;}
+.detail-passage{font-size:15.5px;line-height:1.9;color:#33413A;margin-bottom:20px;}
+.vocab-title{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:2px;color:var(--seal);font-weight:600;margin-bottom:10px;}
+.vocab-title::after{content:"";flex:1;height:1px;background:rgba(192,58,43,.25);}
+.vocab-item{display:flex;align-items:baseline;gap:10px;padding:9px 2px;border-bottom:1px dashed rgba(154,123,63,.3);flex-wrap:wrap;}
+.vocab-item:last-of-type{border-bottom:none;}
+.v-en{font-family:var(--serif);font-weight:700;font-size:16.5px;color:var(--ink);flex:none;}
+.v-zh{font-size:13.5px;color:var(--text-sub);flex:1;min-width:180px;line-height:1.6;}
+.quote-box{
+  margin:20px 0 22px;padding:18px 18px 16px;
+  border-left:3px solid var(--gold);border-radius:0 12px 12px 0;
+  background:linear-gradient(100deg,rgba(217,179,108,.18),rgba(217,179,108,.03));
+}
+.quote-mark{font-family:var(--serif);font-size:30px;line-height:1;color:var(--gold);display:block;margin-bottom:2px;}
+.quote-text{font-family:var(--serif);font-style:italic;font-size:clamp(19px,4.8vw,23px);line-height:1.55;color:#1F3A30;}
+.fav-row{display:flex;justify-content:center;}
+.fav-btn{
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 30px;
+  border-radius:24px;border:1.5px solid var(--seal);background:transparent;color:var(--seal);
+  font-size:16px;letter-spacing:2px;transition:all .2s;
+}
+.fav-btn .icon{width:19px;height:19px;}
+.fav-btn.on{background:var(--seal);color:#FFF3E2;box-shadow:0 4px 12px rgba(192,58,43,.35);}
+.fav-btn:active{transform:scale(.96);}
+
+/* SECTION: draw */
+.draw-stage{margin-top:18px;}
+.draw-back{padding:44px 24px 38px;text-align:center;animation:rise .3s ease;}
+.draw-cloud{width:130px;height:82px;color:var(--gold);opacity:.6;margin:0 auto 10px;display:block;}
+.draw-zh{font-family:var(--serif);font-size:42px;color:var(--ink);letter-spacing:4px;margin-bottom:12px;}
+.draw-ask{font-size:16px;color:var(--text-sub);letter-spacing:2px;margin-bottom:28px;}
+.btn-seal{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:50px;padding:0 36px;border-radius:25px;border:none;
+  background:linear-gradient(135deg,var(--seal-soft),var(--seal));color:#FFF3E2;
+  font-size:17px;letter-spacing:3px;box-shadow:0 5px 14px rgba(192,58,43,.4);
+}
+.btn-seal:active{transform:scale(.97);}
+.draw-result{animation:flipin .45s ease;}
+@keyframes flipin{from{opacity:0;transform:perspective(800px) rotateY(-35deg);}to{opacity:1;transform:none;}}
+.draw-actions{display:flex;justify-content:center;margin-top:18px;}
+.btn-outline{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 28px;border-radius:24px;
+  border:1.5px solid var(--gold);background:transparent;color:var(--gold-bright);
+  font-size:16px;letter-spacing:2px;
+}
+.btn-outline:active{transform:scale(.97);background:rgba(217,179,108,.12);}
+
+/* SECTION: quiz */
+.quiz-wrap{margin-top:16px;}
+.quiz-progress{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;}
+.q-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold);background:transparent;transition:all .25s;}
+.q-dot.done{background:var(--gold);}
+.q-dot.cur{background:var(--gold-bright);box-shadow:0 0 10px rgba(240,212,138,.7);transform:scale(1.25);}
+.quiz-count{text-align:center;font-size:13px;letter-spacing:2px;color:rgba(217,179,108,.8);margin-bottom:12px;}
+.quiz-q{padding:26px 22px;text-align:center;margin-bottom:16px;animation:rise .3s ease;}
+.quiz-q-zh{font-family:var(--serif);font-size:32px;color:var(--ink);letter-spacing:3px;margin-bottom:8px;}
+.quiz-q-cat{font-size:12px;color:var(--seal);letter-spacing:2px;margin-bottom:12px;}
+.quiz-q-ask{font-size:15px;color:var(--text-sub);line-height:1.6;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;}
+.opt{
+  display:block;width:100%;text-align:left;min-height:54px;padding:13px 16px;
+  border-radius:12px;border:1px solid var(--gold-dim);
+  background:rgba(255,253,240,.05);color:var(--paper);
+  font-family:var(--serif);font-style:italic;font-size:16px;line-height:1.55;
+  transition:background .2s,border-color .2s,transform .1s;
+}
+.opt:not(:disabled):active{transform:scale(.985);background:rgba(217,179,108,.15);}
+.opt:disabled{cursor:default;}
+.opt.correct{border-color:#8FBF8F;background:rgba(143,191,143,.2);color:#EAF6E8;}
+.opt.wrong{border-color:var(--seal-soft);background:rgba(192,58,43,.25);color:#FFE9E2;}
+.opt.dim{opacity:.5;}
+.quiz-feedback{min-height:28px;margin:14px 2px 6px;font-size:15px;text-align:center;letter-spacing:1px;line-height:1.6;}
+.quiz-feedback.good{color:#B8E0B0;}
+.quiz-feedback.bad{color:#F0B9A8;}
+.quiz-next-row{display:flex;justify-content:center;margin-top:8px;}
+.quiz-result{padding:40px 24px 34px;text-align:center;animation:rise .35s ease;}
+.result-label{font-size:14px;letter-spacing:3px;color:var(--text-sub);margin-bottom:10px;}
+.result-score{font-family:var(--serif);font-size:64px;color:var(--seal);line-height:1;}
+.result-score small{font-size:24px;color:#9A7B3F;}
+.result-stars{display:flex;justify-content:center;gap:8px;margin:16px 0 14px;color:var(--gold);}
+.result-stars .icon{width:26px;height:26px;}
+.result-stars .off{opacity:.25;}
+.result-msg{font-size:16px;line-height:1.8;color:var(--text-main);margin-bottom:26px;}
+
+/* SECTION: tabbar */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:520px;z-index:10;
+  display:flex;background:rgba(6,38,34,.94);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(217,179,108,.35);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  min-height:52px;padding:6px 0;background:transparent;border:none;
+  color:rgba(255,253,240,.55);font-size:12px;letter-spacing:2px;position:relative;
+}
+.tab .icon{width:23px;height:23px;}
+.tab.active{color:var(--gold-bright);}
+.tab.active::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:26px;height:2px;background:var(--gold-bright);border-radius:1px;box-shadow:0 0 8px rgba(240,212,138,.8);}
+
+/* SECTION: views */
+.view{display:none;}
+.view.active{display:block;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;}to{opacity:1;}}
+</style>
+</head>
+<body>
+
+<!-- SECTION: svg-symbols -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="s-cloud" viewBox="0 0 64 40">
+    <path d="M10 32c-5 0-8-3-8-7s3-7 7-7c1-7 7-12 14-12 6 0 11 3 13 8 2-1 4-2 6-2 6 0 10 4 10 10 0 1 0 2-1 3 4 1 7 4 7 8 0 5-4 8-9 8z"/>
+    <path d="M18 26a4.5 4.5 0 1 1 4.5-4.5M36 28a3.5 3.5 0 1 1 3.5-3.5"/>
+  </symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3v7M9 10h6l-1 5.5a2.2 2.2 0 0 1-4 0zM12 18v3"/></symbol>
+  <symbol id="i-lantern" viewBox="0 0 24 24"><path d="M9 4h6M12 2v2M12 20v2M10 22h4"/><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M12 4v16M8.5 6.5v11M15.5 6.5v11"/></symbol>
+  <symbol id="i-tea" viewBox="0 0 24 24"><path d="M5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h1.5a2.2 2.2 0 0 1 0 4.4H16M8 3c0 2-1.2 2.2-1.2 4.2M12 3c0 2-1.2 2.2-1.2 4.2"/></symbol>
+  <symbol id="i-opera" viewBox="0 0 24 24"><path d="M6 4h12v9a6 6 0 0 1-12 0zM9 9h2M13 9h2M9 14c1.6 1.6 4.4 1.6 6 0"/></symbol>
+  <symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 20V9l3-2 3 2 3-2 3 2 3-2 3 2v11zM3 13h18M8 13v7M16 13v7M12 9v4"/></symbol>
+  <symbol id="i-robe" viewBox="0 0 24 24"><path d="M9 3l3 3 3-3 4 3-2 4-1.2-1V21H8.2V9L7 10 5 6zM12 6v15"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="12" height="14" rx="2"/><path d="M8 3.5h12.5V17M7.5 11h4M7.5 14.5h4"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 11c-1.8 4.4-9.3 9-9.3 9z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></symbol>
+</svg>
+
+<svg class="bg-cloud c1" aria-hidden="true"><use href="#s-cloud"/></svg>
+<svg class="bg-cloud c2" aria-hidden="true"><use href="#s-cloud"/></svg>
+
+<div class="app">
+
+  <!-- SECTION: app-header -->
+  <header class="app-header">
+    <div class="brand-row">
+      <h1 class="brand">一词一中国</h1>
+      <span class="seal" aria-hidden="true">词</span>
+    </div>
+    <p class="tagline">一词一世界 · 用英文读懂中国</p>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="#s-cloud"/></svg></div>
+  </header>
+
+  <main>
+    <!-- SECTION: view-home -->
+    <section id="view-home" class="view active">
+      <article class="paper-card today-card">
+        <div class="today-label"><span class="seal" aria-hidden="true">今</span><span id="today-date">今日一词</span></div>
+        <h2 class="today-zh" id="today-zh"></h2>
+        <p class="today-title" id="today-title"></p>
+        <p class="today-quote" id="today-quote"></p>
+        <button class="btn-gold" data-action="open-today">翻开词卡<svg class="icon" style="width:17px;height:17px"><use href="#i-arrow"/></svg></button>
+      </article>
+      <h3 class="section-title">六类词签</h3>
+      <div class="cat-grid" id="cat-grid"></div>
+    </section>
+
+    <!-- SECTION: view-card -->
+    <section id="view-card" class="view">
+      <div class="back-bar">
+        <button class="btn-back" data-action="back-home"><svg class="icon"><use href="#i-back"/></svg>返回词签</button>
+      </div>
+      <div id="card-detail"></div>
+    </section>
+
+    <!-- SECTION: view-draw -->
+    <section id="view-draw" class="view">
+      <h3 class="section-title">抽一支词签</h3>
+      <div class="draw-stage">
+        <article class="paper-card draw-back" id="draw-back">
+          <svg class="draw-cloud" aria-hidden="true"><use href="#s-cloud"/></svg>
+          <h2 class="draw-zh" id="draw-zh"></h2>
+          <p class="draw-ask">用英文怎么讲？</p>
+          <button class="btn-seal" data-action="flip">翻 卡</button>
+        </article>
+        <div class="draw-result hidden" id="draw-result">
+          <div id="draw-card"></div>
+          <div class="draw-actions">
+            <button class="btn-outline" data-action="redraw"><svg class="icon" style="width:18px;height:18px"><use href="#i-refresh"/></svg>再抽一词</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: view-quiz -->
+    <section id="view-quiz" class="view">
+      <h3 class="section-title">金句自测</h3>
+      <div class="quiz-wrap" id="quiz-play">
+        <div class="quiz-progress" id="quiz-progress" aria-hidden="true"></div>
+        <p class="quiz-count" id="quiz-count"></p>
+        <article class="paper-card quiz-q">
+          <h2 class="quiz-q-zh" id="quiz-zh"></h2>
+          <p class="quiz-q-cat" id="quiz-cat"></p>
+          <p class="quiz-q-ask">下面哪句英文金句，属于这个词？</p>
+        </article>
+        <div class="quiz-opts" id="quiz-opts"></div>
+        <p class="quiz-feedback" id="quiz-feedback"></p>
+        <div class="quiz-next-row">
+          <button class="btn-gold hidden" id="quiz-next" data-action="quiz-next">下一题</button>
+        </div>
+      </div>
+      <article class="paper-card quiz-result hidden" id="quiz-result">
+        <p class="result-label">本次得分</p>
+        <p class="result-score"><span id="result-num">0</span><small> / 3</small></p>
+        <div class="result-stars" id="result-stars"></div>
+        <p class="result-msg" id="result-msg"></p>
+        <button class="btn-seal" data-action="quiz-restart">再测一轮</button>
+      </article>
+    </section>
+  </main>
+
+  <!-- SECTION: tabbar -->
+  <nav class="tabbar">
+    <button class="tab active" data-action="nav" data-view="home"><svg class="icon"><use href="#i-home"/></svg>首页</button>
+    <button class="tab" data-action="nav" data-view="draw"><svg class="icon"><use href="#i-draw"/></svg>抽词</button>
+    <button class="tab" data-action="nav" data-view="quiz"><svg class="icon"><use href="#i-quiz"/></svg>自测</button>
+  </nav>
+</div>
+
+<script>
+/* SECTION: data */
+/* 词库：用户提供的 12 词，英文按原文内置，未做任何改写 */
+var WORDS = [
+  {id:"hanzi", zh:"汉字", cat:"文字语言",
+   title:"Square characters, endless stories.",
+   passage:"Chinese characters began as pictures drawn thousands of years ago. The sun, the moon and mountains were first drawn as simple images, and slowly became the characters we write today. That is why learning Chinese feels like reading tiny paintings — every character still carries a picture and a story inside it.",
+   vocab:[{en:"pictograph",zh:"象形字，最早的图画文字"},{en:"stroke",zh:"笔画，写字的一笔"},{en:"radical",zh:"部首，查字典和组字的部件"}],
+   quote:"Every Chinese character is a tiny painting with a story inside."},
+  {id:"spring", zh:"春节", cat:"节日时令",
+   title:"The biggest family reunion on Earth.",
+   passage:"Spring Festival is the Chinese New Year, and the most important day of the year. Wherever people work or study, they travel home for one special dinner with their family. Homes are decorated in red, children receive red envelopes with lucky money, and dumplings are shared at midnight to welcome a better year.",
+   vocab:[{en:"reunion",zh:"团圆，一家人重新聚在一起"},{en:"red envelope",zh:"红包，装着祝福钱的红色封包"},{en:"blessing",zh:"祝福，美好的祝愿"}],
+   quote:"No matter how far we travel, Spring Festival brings us home."},
+  {id:"solar", zh:"二十四节气", cat:"节日时令",
+   title:"A calendar written by the sky.",
+   passage:"Long ago, Chinese farmers divided the year into 24 solar terms, such as Start of Spring and Grain Rain. Each term tells people when to plant, when to harvest, and even what to eat. In 2016, UNESCO put the solar terms on its cultural heritage list — an ancient calendar that still guides life today.",
+   vocab:[{en:"solar term",zh:"节气，一年中的时令节点"},{en:"harvest",zh:"收获，收割成熟的庄稼"},{en:"heritage",zh:"遗产，祖先留下的文化财富"}],
+   quote:"The 24 solar terms turn the seasons into poetry."},
+  {id:"tea", zh:"茶", cat:"饮食器物",
+   title:"A cup of calm.",
+   passage:"Tea was born in China more than four thousand years ago, and from here it travelled to the whole world. In China, tea is never just a drink. When a guest comes, the host makes tea; when people talk business or make friends, tea is on the table. A cup of tea slows time down.",
+   vocab:[{en:"brew",zh:"冲泡，用热水泡茶"},{en:"aroma",zh:"香气，茶散发的香味"},{en:"hospitality",zh:"待客之道，热情招待客人"}],
+   quote:"In China, offering tea is offering respect."},
+  {id:"dumplings", zh:"饺子", cat:"饮食器物",
+   title:"A coin-shaped wish.",
+   passage:"Dumplings are shaped like the gold ingots used in ancient China, so they stand for wealth and good luck. On New Year's Eve, the whole family sits together to make them — rolling the wrappers, mixing the filling, and folding each one by hand. The food is delicious, but the time together is the real gift.",
+   vocab:[{en:"filling",zh:"馅，包在皮里面的食材"},{en:"wrapper",zh:"面皮，包住馅的薄面片"},{en:"symbolize",zh:"象征，代表某种意义"}],
+   quote:"Every dumpling wraps a wish for good fortune."},
+  {id:"porcelain", zh:"瓷器", cat:"饮食器物",
+   title:"China, in both senses.",
+   passage:"In English, the word \"china\" means both the country and its famous porcelain — and that is no accident. For centuries, Chinese porcelain was carried along the Silk Road and across oceans to palaces in Europe. Blue-and-white porcelain, thin as an eggshell and clear as a bell when tapped, became China's shining name card.",
+   vocab:[{en:"kiln",zh:"窑，烧制瓷器的炉"},{en:"glaze",zh:"釉，瓷器表面的光亮层"},{en:"craftsmanship",zh:"工艺，精湛的手工技艺"}],
+   quote:"Porcelain carried China's name across the oceans."},
+  {id:"calligraphy", zh:"书法", cat:"传统艺术",
+   title:"Writing as meditation.",
+   passage:"In China, writing is also an art. With only a brush, black ink and white paper, a calligrapher can show power, peace or joy in a single stroke. Children practise characters stroke by stroke, and old masters practise all their lives. Calligraphy teaches patience: the brush cannot be rushed, and neither can the heart.",
+   vocab:[{en:"brush",zh:"毛笔，写书法的笔"},{en:"ink",zh:"墨，书写的黑色墨汁"},{en:"stroke order",zh:"笔顺，写字的先后顺序"}],
+   quote:"Calligraphy is painting with words and dancing with a brush."},
+  {id:"opera", zh:"京剧", cat:"传统艺术",
+   title:"Painted faces, singing stories.",
+   passage:"Peking Opera mixes singing, speaking, acting and acrobatics on one stage. The painted faces are a secret language: red means loyalty, white means cunning, and gold means a god or a spirit. With almost no props, an actor holding a whip is riding a horse, and one with a paddle is rowing a boat.",
+   vocab:[{en:"costume",zh:"戏服，舞台上的服装"},{en:"loyalty",zh:"忠诚，红脸代表的品质"},{en:"prop",zh:"道具，舞台上的小物件"}],
+   quote:"On the Peking Opera stage, a whip means a horse, and a paddle means a boat."},
+  {id:"greatwall", zh:"长城", cat:"建筑地标",
+   title:"A dragon across the mountains.",
+   passage:"The Great Wall runs for more than 21,000 kilometres  across northern China, built piece by piece over two thousand years. It was made to keep out invaders, but today it welcomes visitors from every country. Standing on its stone steps, you are walking on the longest story ever built by human hands.",
+   vocab:[{en:"defence",zh:"防御，抵挡进攻"},{en:"beacon tower",zh:"烽火台，传递军情的高塔"},{en:"wonder",zh:"奇迹，令人惊叹的事物"}],
+   quote:"The Great Wall is history you can walk on."},
+  {id:"hutong", zh:"胡同", cat:"建筑地标",
+   title:"Beijing's living memory.",
+   passage:"A hutong is a narrow alley lined with traditional courtyard homes, and it is where old Beijing truly lives. In the morning you hear neighbours greeting each other; in the evening, old men play chess under the trees. Skyscrapers show Beijing's future, but the hutongs keep its past — warm, noisy and full of life.",
+   vocab:[{en:"alley",zh:"小巷，狭窄的街道"},{en:"courtyard",zh:"四合院，有院子的传统住宅"},{en:"neighbourhood",zh:"邻里，住在附近的人们"}],
+   quote:"A hutong is not just an alley; it is Beijing's memory with doors."},
+  {id:"qipao", zh:"旗袍", cat:"服饰民俗",
+   title:"Elegance in a silhouette.",
+   passage:"The qipao is China's most famous traditional dress for women. Its high Mandarin collar, hand-sewn buttons and side slit make it both modest and graceful. In the past it was everyday clothing; today it appears at weddings and grand ceremonies. A qipao is never just a dress — it is tradition you can wear.",
+   vocab:[{en:"silhouette",zh:"剪影，衣服勾勒的身形"},{en:"embroidery",zh:"刺绣，用针线绣出的图案"},{en:"collar",zh:"领子，衣服的领口部分"}],
+   quote:"The qipao turns tradition into timeless elegance."},
+  {id:"papercut", zh:"剪纸", cat:"服饰民俗",
+   title:"Scissors, paper, and a whole world.",
+   passage:"Paper cutting is one of China's oldest folk arts. With red paper and one pair of scissors, village artists cut out flowers, fish, birds and lucky words — almost never drawing first. At Spring Festival, these paper flowers bloom on windows, carrying wishes for health, harvest and happiness into every home.",
+   vocab:[{en:"pattern",zh:"图案，装饰性的花纹"},{en:"folk",zh:"民间的，来自百姓生活的"},{en:"auspicious",zh:"吉利的，带来好运的"}],
+   quote:"With one pair of scissors, paper blooms into blessings."}
+];
+var CATS = ["文字语言","节日时令","饮食器物","传统艺术","建筑地标","服饰民俗"];
+var CAT_ICONS = {"文字语言":"i-brush","节日时令":"i-lantern","饮食器物":"i-tea","传统艺术":"i-opera","建筑地标":"i-wall","服饰民俗":"i-robe"};
+
+/* SECTION: card-template */
+var CARD_TPL = `
+<article class="paper-card detail-card">
+  <div class="detail-top">
+    <span class="cat-seal"></span>
+    <h2 class="detail-zh"></h2>
+  </div>
+  <p class="detail-title"></p>
+  <p class="detail-passage"></p>
+  <p class="vocab-title">关键词汇</p>
+  <div class="vocab-item"><span class="v-en"></span><span class="v-zh"></span></div>
+  <div class="vocab-item"><span class="v-en"></span><span class="v-zh"></span></div>
+  <div class="vocab-item"><span class="v-en"></span><span class="v-zh"></span></div>
+  <div class="quote-box">
+    <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+    <p class="quote-text"></p>
+  </div>
+  <div class="fav-row">
+    <button class="fav-btn" data-action="fav"><svg class="icon"><use href="#i-heart"/></svg><span class="fav-text">收藏</span></button>
+  </div>
+</article>`;
+
+/* SECTION: state */
+var FAV_KEY = "yici-zhongguo-favs";
+var favs = [];
+try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); if (!Array.isArray(favs)) favs = []; } catch(e) { favs = []; }
+var todayId = null;
+var drawWord = null;
+var quiz = null;
+var catOpen = {};
+catOpen[CATS[0]] = true;
+
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+function byId(id){ for (var i=0;i<WORDS.length;i++){ if (WORDS[i].id===id) return WORDS[i]; } return null; }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch(e){} }
+function isFav(id){ return favs.indexOf(id) !== -1; }
+
+/* SECTION: views */
+function showView(name){
+  $all(".view").forEach(function(v){ v.classList.remove("active"); });
+  $("#view-"+name).classList.add("active");
+  var tabName = (name==="card") ? "home" : name;
+  $all(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.view===tabName); });
+  window.scrollTo(0,0);
+}
+
+/* SECTION: home */
+function renderToday(){
+  var d = new Date();
+  var seed = d.getFullYear()*372 + (d.getMonth()+1)*31 + d.getDate();
+  var w = WORDS[seed % WORDS.length];
+  todayId = w.id;
+  $("#today-date").textContent = "今日一词 · " + (d.getMonth()+1) + "月" + d.getDate() + "日";
+  $("#today-zh").textContent = w.zh;
+  $("#today-title").textContent = w.title;
+  $("#today-quote").textContent = w.quote;
+}
+function buildCats(){
+  var grid = $("#cat-grid");
+  grid.textContent = "";
+  CATS.forEach(function(cat){
+    var words = WORDS.filter(function(w){ return w.cat===cat; });
+    var card = document.createElement("div");
+    card.className = "paper-card cat-card" + (catOpen[cat] ? " open" : "");
+    card.dataset.cat = cat;
+
+    var head = document.createElement("button");
+    head.className = "cat-head";
+    head.dataset.action = "toggle-cat";
+    head.dataset.cat = cat;
+    var ic = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    ic.setAttribute("class","icon");
+    var use = document.createElementNS("http://www.w3.org/2000/svg","use");
+    use.setAttribute("href","#"+CAT_ICONS[cat]);
+    ic.appendChild(use);
+    var name = document.createElement("span");
+    name.className = "cat-name";
+    name.textContent = cat;
+    var count = document.createElement("span");
+    count.className = "cat-count";
+    count.textContent = words.length + " 词";
+    var arrow = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    arrow.setAttribute("class","icon cat-arrow");
+    var use2 = document.createElementNS("http://www.w3.org/2000/svg","use");
+    use2.setAttribute("href","#i-down");
+    arrow.appendChild(use2);
+    head.appendChild(ic); head.appendChild(name); head.appendChild(count); head.appendChild(arrow);
+
+    var list = document.createElement("div");
+    list.className = "cat-list";
+    words.forEach(function(w){
+      var row = document.createElement("button");
+      row.className = "word-row";
+      row.dataset.action = "open-card";
+      row.dataset.id = w.id;
+      var zh = document.createElement("span");
+      zh.className = "w-zh";
+      zh.textContent = w.zh;
+      var en = document.createElement("span");
+      en.className = "w-en";
+      en.textContent = w.title;
+      var ar = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      ar.setAttribute("class","icon");
+      var u3 = document.createElementNS("http://www.w3.org/2000/svg","use");
+      u3.setAttribute("href","#i-arrow");
+      ar.appendChild(u3);
+      row.appendChild(zh); row.appendChild(en); row.appendChild(ar);
+      list.appendChild(row);
+    });
+
+    card.appendChild(head); card.appendChild(list);
+    grid.appendChild(card);
+  });
+}
+
+/* SECTION: card-render */
+function renderCardInto(container, w){
+  container.innerHTML = CARD_TPL;
+  container.querySelector(".cat-seal").textContent = w.cat;
+  container.querySelector(".detail-zh").textContent = w.zh;
+  container.querySelector(".detail-title").textContent = w.title;
+  container.querySelector(".detail-passage").textContent = w.passage;
+  var items = container.querySelectorAll(".vocab-item");
+  for (var i=0;i<items.length;i++){
+    var v = w.vocab[i];
+    items[i].querySelector(".v-en").textContent = v ? v.en : "";
+    items[i].querySelector(".v-zh").textContent = v ? v.zh : "";
+  }
+  container.querySelector(".quote-text").textContent = w.quote;
+  var btn = container.querySelector(".fav-btn");
+  btn.dataset.id = w.id;
+  syncFavBtn(btn);
+}
+function syncFavBtn(btn){
+  var on = isFav(btn.dataset.id);
+  btn.classList.toggle("on", on);
+  btn.querySelector(".fav-text").textContent = on ? "已收藏" : "收藏";
+}
+function syncAllFavBtns(){ $all(".fav-btn").forEach(syncFavBtn); }
+function openCard(id){
+  var w = byId(id);
+  if (!w) return;
+  renderCardInto($("#card-detail"), w);
+  showView("card");
+}
+
+/* SECTION: draw */
+function newDraw(){
+  drawWord = WORDS[Math.floor(Math.random()*WORDS.length)];
+  $("#draw-zh").textContent = drawWord.zh;
+  $("#draw-back").classList.remove("hidden");
+  $("#draw-result").classList.add("hidden");
+}
+function flipDraw(){
+  if (!drawWord) return;
+  renderCardInto($("#draw-card"), drawWord);
+  $("#draw-back").classList.add("hidden");
+  var res = $("#draw-result");
+  res.classList.remove("hidden");
+  res.style.animation = "none";
+  void res.offsetWidth;
+  res.style.animation = "";
+}
+
+/* SECTION: quiz */
+function startQuiz(){
+  var picked = shuffle(WORDS).slice(0,3);
+  var questions = picked.map(function(w){
+    var others = shuffle(WORDS.filter(function(x){ return x.id!==w.id; })).slice(0,3);
+    var opts = shuffle([w].concat(others));
+    return { word:w, opts:opts, answer:opts.indexOf(w), picked:null };
+  });
+  quiz = { questions:questions, cur:0, score:0, done:false };
+  $("#quiz-play").classList.remove("hidden");
+  $("#quiz-result").classList.add("hidden");
+  renderQuiz();
+}
+function renderQuiz(){
+  var q = quiz.questions[quiz.cur];
+  var prog = $("#quiz-progress");
+  prog.textContent = "";
+  for (var i=0;i<3;i++){
+    var dot = document.createElement("span");
+    dot.className = "q-dot" + (i<quiz.cur ? " done" : (i===quiz.cur ? " cur" : ""));
+    prog.appendChild(dot);
+  }
+  $("#quiz-count").textContent = "第 " + (quiz.cur+1) + " 题 / 共 3 题";
+  $("#quiz-zh").textContent = q.word.zh;
+  $("#quiz-cat").textContent = q.word.cat;
+  var box = $("#quiz-opts");
+  box.textContent = "";
+  q.opts.forEach(function(w, idx){
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.dataset.action = "quiz-opt";
+    b.dataset.idx = String(idx);
+    b.textContent = w.quote;
+    box.appendChild(b);
+  });
+  var fb = $("#quiz-feedback");
+  fb.textContent = "";
+  fb.className = "quiz-feedback";
+  $("#quiz-next").classList.add("hidden");
+}
+function answerQuiz(idx){
+  var q = quiz.questions[quiz.cur];
+  if (q.picked !== null) return;
+  q.picked = idx;
+  var right = idx === q.answer;
+  if (right) quiz.score++;
+  $all("#quiz-opts .opt").forEach(function(b, i){
+    b.disabled = true;
+    if (i === q.answer) b.classList.add("correct");
+    else if (i === idx) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  var fb = $("#quiz-feedback");
+  if (right){
+    fb.textContent = "答对了！这句金句正是「" + q.word.zh + "」。";
+    fb.classList.add("good");
+  } else {
+    fb.textContent = "差一点～正确答案是「" + q.word.zh + "」的金句。";
+    fb.classList.add("bad");
+  }
+  var next = $("#quiz-next");
+  next.textContent = quiz.cur < 2 ? "下一题" : "查看成绩";
+  next.classList.remove("hidden");
+}
+function nextQuiz(){
+  if (quiz.cur < 2){ quiz.cur++; renderQuiz(); }
+  else finishQuiz();
+}
+function finishQuiz(){
+  quiz.done = true;
+  $("#quiz-play").classList.add("hidden");
+  var res = $("#quiz-result");
+  res.classList.remove("hidden");
+  $("#result-num").textContent = String(quiz.score);
+  var stars = $("#result-stars");
+  stars.textContent = "";
+  for (var i=0;i<3;i++){
+    var s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    s.setAttribute("class","icon" + (i<quiz.score ? "" : " off"));
+    var u = document.createElementNS("http://www.w3.org/2000/svg","use");
+    u.setAttribute("href","#i-star");
+    s.appendChild(u);
+    stars.appendChild(s);
+  }
+  var msgs = [
+    "别灰心，词签多翻几遍，金句自然就住进心里了。",
+    "不错的开始！每个词都是一粒种子，继续浇灌吧。",
+    "很棒！再进一步，中国文化就要在你英文里发光了。",
+    "满分！中国文化已经在你的英文里流淌了。"
+  ];
+  $("#result-msg").textContent = msgs[quiz.score];
+}
+
+/* SECTION: events */
+document.body.addEventListener("click", function(ev){
+  var el = ev.target.closest ? ev.target.closest("[data-action]") : null;
+  if (!el) return;
+  var act = el.dataset.action;
+  if (act === "nav"){
+    var v = el.dataset.view;
+    if (v === "draw" && !drawWord) newDraw();
+    if (v === "quiz" && !quiz) startQuiz();
+    showView(v);
+  }
+  else if (act === "open-today"){ openCard(todayId); }
+  else if (act === "open-card"){ openCard(el.dataset.id); }
+  else if (act === "back-home"){ showView("home"); }
+  else if (act === "toggle-cat"){
+    var cat = el.dataset.cat;
+    catOpen[cat] = !catOpen[cat];
+    var card = el.closest(".cat-card");
+    if (card) card.classList.toggle("open", catOpen[cat]);
+  }
+  else if (act === "fav"){
+    var id = el.dataset.id;
+    var pos = favs.indexOf(id);
+    if (pos === -1) favs.push(id); else favs.splice(pos,1);
+    saveFavs();
+    syncAllFavBtns();
+  }
+  else if (act === "flip"){ flipDraw(); }
+  else if (act === "redraw"){ newDraw(); }
+  else if (act === "quiz-opt"){ answerQuiz(parseInt(el.dataset.idx,10)); }
+  else if (act === "quiz-next"){ nextQuiz(); }
+  else if (act === "quiz-restart"){ startQuiz(); }
+});
+
+/* SECTION: init */
+renderToday();
+buildCats();
+</script>
+</body>
+</html>
